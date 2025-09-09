@@ -1,0 +1,302 @@
+/*
+  styles.css – Base styling and theming for the Todo App
+  ------------------------------------------------------
+  This stylesheet defines:
+  • CSS custom properties for colour palette and dark‑mode overrides.
+  • Layout for body, header, footer and the responsive grid.
+  • Styling for the task input area and buttons (hover/focus).
+  • Task list and item layout with flex, padding, border‑radius and
+    transition effects for drag‑and‑drop.
+  • .completed and .editing state styles.
+  • Media queries for mobile (≤600px) – stacking controls.
+  • Simple key‑frame animations for adding/removing tasks.
+*/
+
+/* -------------------------------------------------------------------------- */
+/* 1. Colour palette – CSS variables */
+/* -------------------------------------------------------------------------- */
+:root {
+  /* Primary brand colour */
+  --primary: #4a90e2;        /* blue */
+  /* Secondary accent colour */
+  --secondary: #50e3c2;      /* teal */
+  /* Background and foreground */
+  --bg: #f5f5f5;            /* light gray */
+  --text: #333333;          /* dark gray */
+  /* Accent – used for completed items, focus outlines, etc. */
+  --accent: #ff6b6b;        /* coral */
+}
+
+/* Dark‑mode overrides – the <html> element gets data‑theme="dark" */
+[data-theme="dark"] {
+  --primary: #8ab4f8;       /* lighter blue */
+  --secondary: #81c784;     /* soft green */
+  --bg: #1e1e1e;            /* dark background */
+  --text: #e0e0e0;          /* light text */
+  --accent: #ff8a80;        /* softer coral */
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Global resets & base layout */
+/* -------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Header & Footer */
+/* -------------------------------------------------------------------------- */
+header, footer {
+  background: var(--primary);
+  color: #fff;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+header h1 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+#theme-toggle {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+footer {
+  margin-top: auto; /* push footer to bottom */
+}
+
+footer .filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+footer button,
+header button {
+  background: var(--secondary);
+  border: none;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s ease;
+}
+
+/* Hover/focus – use a slightly darker static colour */
+footer button:hover,
+header button:hover,
+footer button:focus,
+header button:focus {
+  background: #3bb6a0; /* darkened version of --secondary */
+  outline: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Task input area */
+/* -------------------------------------------------------------------------- */
+#task-input {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  background: var(--bg);
+}
+
+#new-task {
+  flex: 1;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--primary);
+  border-radius: 4px;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--text);
+  transition: border-color 0.2s ease;
+}
+
+#new-task:focus {
+  outline: none;
+  border-color: var(--secondary);
+}
+
+#add-task-btn {
+  background: var(--secondary);
+  border: none;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s ease;
+}
+
+#add-task-btn:hover,
+#add-task-btn:focus {
+  background: #3bb6a0; /* darkened version of --secondary */
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Task list */
+/* -------------------------------------------------------------------------- */
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 2rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  cursor: grab;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.task-item:active {
+  cursor: grabbing;
+}
+
+.task-item.dragging {
+  opacity: 0.6;
+  transform: scale(0.98);
+}
+
+.task-item .title {
+  flex: 1;
+  margin-right: 1rem;
+  word-break: break-word;
+}
+
+.task-item button {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+.task-item button:hover {
+  color: #e05a5a; /* darkened accent */
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. State classes */
+/* -------------------------------------------------------------------------- */
+.completed .title {
+  text-decoration: line-through;
+  opacity: 0.6;
+  color: var(--accent);
+}
+
+.editing {
+  position: relative;
+}
+
+.editing .title {
+  visibility: hidden;
+}
+
+.editing input.edit-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--secondary);
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--text);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Animations */
+/* -------------------------------------------------------------------------- */
+@keyframes taskEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes taskLeave {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.task-item.enter {
+  animation: taskEnter 0.3s ease-out forwards;
+}
+
+.task-item.leave {
+  animation: taskLeave 0.2s ease-in forwards;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. Responsive layout – mobile */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  header,
+  footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  #task-input {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  #new-task {
+    width: 100%;
+  }
+
+  #add-task-btn {
+    width: 100%;
+  }
+
+  footer .filters {
+    justify-content: center;
+  }
+}
